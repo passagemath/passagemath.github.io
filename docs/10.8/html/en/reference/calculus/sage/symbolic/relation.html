@@ -205,7 +205,7 @@
     <img class="sidebar-logo only-dark" src="../../../%5fstatic/logo_sagemath_white.svg" alt="Dark Logo"/>
   </div>
   
-      <span class="sidebar-brand-text">passagemath 10.8.14 Reference Manual</span>
+      <span class="sidebar-brand-text">passagemath 10.8.15 Reference Manual</span>
   
 </a><div class="select-wrapper">
   <select id="versions-menu" onchange="changeVersion()">
@@ -1877,7 +1877,9 @@ some solutions of trigonometric equations are lost).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">algorithm</span></code> – string (default: <code class="docutils literal notranslate"><span class="pre">'maxima'</span></code>); to use SymPy’s
 solvers set this to ‘sympy’. Note that SymPy is always used
 for diophantine equations. Another choice, if it is installed,
-is ‘giac’.</p></li>
+is ‘giac’ or ‘mathilda’. Mathilda solves equations only, not
+inequalities, and does not support <code class="docutils literal notranslate"><span class="pre">multiplicities</span></code> or
+<code class="docutils literal notranslate"><span class="pre">to_poly_solve</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">domain</span></code> – string (default: <code class="docutils literal notranslate"><span class="pre">'complex'</span></code>); setting this to ‘real’
 changes the way SymPy solves single equations; inequalities
 are always solved in the real domain.</p></li>
@@ -3023,11 +3025,54 @@ solve([x + y - 4, x*y - 3], [x,y], algorithm='giac')</pre>
 </div>
 </div>
 </div>
+<p class="with-sage-tab with-python-tab with-sage-live-tab">Mathilda solves equations, and reports the solutions as equations:</p>
+<div class="tab-set docutils container">
+<input checked="True" class="tab-input" id="tab-set--56-input--1" name="tab-set--56" type="radio" /><label class="tab-label" for="tab-set--56-input--1">Sage</label><div class="tab-content docutils container">
+<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x, y'</span><span class="p">)</span>
+<span class="gp">sage:</span> <span class="n">solve</span><span class="p">(</span><span class="n">x</span><span class="o">^</span><span class="mi">2</span> <span class="o">-</span> <span class="mi">5</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="mi">6</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s1">'mathilda'</span><span class="p">)</span>                             <span class="c1"># needs sage.libs.mathilda</span>
+<span class="go">[x == 2, x == 3]</span>
+<span class="gp">sage:</span> <span class="n">solve</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">==</span> <span class="mi">3</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">==</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">algorithm</span><span class="o">=</span><span class="s1">'mathilda'</span><span class="p">)</span>             <span class="c1"># needs sage.libs.mathilda</span>
+<span class="go">[[x == 2, y == 1]]</span>
+<span class="gp">sage:</span> <span class="n">solve</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">==</span> <span class="mi">3</span><span class="p">,</span> <span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">==</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">algorithm</span><span class="o">=</span><span class="s1">'mathilda'</span><span class="p">,</span>             <span class="c1"># needs sage.libs.mathilda</span>
+<span class="gp">....:</span>       <span class="n">solution_dict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">[{x: 2, y: 1}]</span>
+</pre></div>
+</div>
+</div>
+<input class="tab-input" id="tab-set--56-input--2" name="tab-set--56" type="radio" /><label class="tab-label" for="tab-set--56-input--2">Python</label><div class="tab-content docutils container">
+<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x, y'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">solve</span><span class="p">(</span><span class="n">x</span><span class="o">**</span><span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="n">x</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s1">'mathilda'</span><span class="p">)</span>                             <span class="c1"># needs sage.libs.mathilda</span>
+<span class="go">[x == 2, x == 3]</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">solve</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">==</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">==</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">algorithm</span><span class="o">=</span><span class="s1">'mathilda'</span><span class="p">)</span>             <span class="c1"># needs sage.libs.mathilda</span>
+<span class="go">[[x == 2, y == 1]]</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">solve</span><span class="p">([</span><span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">==</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">==</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">1</span><span class="p">)],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">algorithm</span><span class="o">=</span><span class="s1">'mathilda'</span><span class="p">,</span>             <span class="c1"># needs sage.libs.mathilda</span>
+<span class="gp">...</span>       <span class="n">solution_dict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="go">[{x: 2, y: 1}]</span>
+</pre></div>
+</div>
+</div>
+<input class="tab-input" id="tab-set--56-input--3" name="tab-set--56" type="radio" /><label class="tab-label" for="tab-set--56-input--3">Sage Live</label><div class="tab-content docutils container">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input live-doc code_cell docutils container">
+<div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
+<pre class="literal-block">x, y = var('x, y')
+solve(x^2 - 5*x + 6, x, algorithm='mathilda')                             # needs sage.libs.mathilda
+solve([x + y == 3, x - y == 1], [x, y], algorithm='mathilda')             # needs sage.libs.mathilda
+solve([x + y == 3, x - y == 1], [x, y], algorithm='mathilda',             # needs sage.libs.mathilda
+      solution_dict=True)</pre>
+</div>
+</div></div>
+<div class="cell_output docutils container">
+</div>
+</div>
+</div>
+</div>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="sage.symbolic.relation.solve_ineq">
-<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_ineq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ineq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L2015"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_ineq" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_ineq</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ineq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L2128"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_ineq" title="Link to this definition">¶</a></dt>
 <dd><p>Solve inequalities and systems of inequalities using Maxima.
 Switches between rational inequalities
 (sage.symbolic.relation.solve_ineq_rational)
@@ -3060,18 +3105,18 @@ if A=[a,b], then A means (a and b).</p></li>
 </ul>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--56-input--1" name="tab-set--56" type="radio" /><label class="tab-label" for="tab-set--56-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--57-input--1" name="tab-set--57" type="radio" /><label class="tab-label" for="tab-set--57-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.symbolic.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ineq</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--56-input--2" name="tab-set--56" type="radio" /><label class="tab-label" for="tab-set--56-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--57-input--2" name="tab-set--57" type="radio" /><label class="tab-label" for="tab-set--57-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.symbolic.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ineq</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--56-input--3" name="tab-set--56" type="radio" /><label class="tab-label" for="tab-set--56-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--57-input--3" name="tab-set--57" type="radio" /><label class="tab-label" for="tab-set--57-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3085,7 +3130,7 @@ if A=[a,b], then A means (a and b).</p></li>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">Inequalities in one variable. The variable is detected automatically:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--57-input--1" name="tab-set--57" type="radio" /><label class="tab-label" for="tab-set--57-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--58-input--1" name="tab-set--58" type="radio" /><label class="tab-label" for="tab-set--58-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">solve_ineq</span><span class="p">(</span><span class="n">x</span><span class="o">^</span><span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">)</span>                                                   <span class="c1"># needs sage.libs.maxima</span>
 <span class="go">[[x &lt; -2], [x &gt; 2]]</span>
 <span class="gp">sage:</span> <span class="n">solve_ineq</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">8</span><span class="p">)</span>                                                  <span class="c1"># needs sage.libs.maxima</span>
@@ -3093,7 +3138,7 @@ if A=[a,b], then A means (a and b).</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--57-input--2" name="tab-set--57" type="radio" /><label class="tab-label" for="tab-set--57-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--58-input--2" name="tab-set--58" type="radio" /><label class="tab-label" for="tab-set--58-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">solve_ineq</span><span class="p">(</span><span class="n">x</span><span class="o">**</span><span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>                                                   <span class="c1"># needs sage.libs.maxima</span>
 <span class="go">[[x &lt; -2], [x &gt; 2]]</span>
@@ -3102,7 +3147,7 @@ if A=[a,b], then A means (a and b).</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--57-input--3" name="tab-set--57" type="radio" /><label class="tab-label" for="tab-set--57-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--58-input--3" name="tab-set--58" type="radio" /><label class="tab-label" for="tab-set--58-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3117,7 +3162,7 @@ solve_ineq(1/(x-1) &lt;= 8)                                                  # n
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">System of inequalities with automatically detected inequalities:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--58-input--1" name="tab-set--58" type="radio" /><label class="tab-label" for="tab-set--58-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--59-input--1" name="tab-set--59" type="radio" /><label class="tab-label" for="tab-set--59-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">y</span> <span class="o">=</span> <span class="n">var</span><span class="p">(</span><span class="s1">'y'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">solve_ineq</span><span class="p">([</span><span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">-</span> <span class="mi">3</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="n">y</span><span class="p">,</span><span class="n">x</span><span class="p">])</span>                             <span class="c1"># needs sage.libs.maxima</span>
 <span class="go">[[x &lt; y, y &lt; -x + 3, x &lt; (3/2)]]</span>
@@ -3126,7 +3171,7 @@ solve_ineq(1/(x-1) &lt;= 8)                                                  # n
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--58-input--2" name="tab-set--58" type="radio" /><label class="tab-label" for="tab-set--58-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--59-input--2" name="tab-set--59" type="radio" /><label class="tab-label" for="tab-set--59-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">y</span> <span class="o">=</span> <span class="n">var</span><span class="p">(</span><span class="s1">'y'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">solve_ineq</span><span class="p">([</span><span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">-</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">0</span><span class="p">)],</span> <span class="p">[</span><span class="n">y</span><span class="p">,</span><span class="n">x</span><span class="p">])</span>                             <span class="c1"># needs sage.libs.maxima</span>
@@ -3136,7 +3181,7 @@ solve_ineq(1/(x-1) &lt;= 8)                                                  # n
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--58-input--3" name="tab-set--58" type="radio" /><label class="tab-label" for="tab-set--58-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--59-input--3" name="tab-set--59" type="radio" /><label class="tab-label" for="tab-set--59-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3154,20 +3199,20 @@ solve_ineq([x - y &lt; 0, x + y - 3 &lt; 0], [x,y])                             
 the order it puts them in may depend on the system, so the following
 command is only guaranteed to give you one of the above answers:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--59-input--1" name="tab-set--59" type="radio" /><label class="tab-label" for="tab-set--59-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--60-input--1" name="tab-set--60" type="radio" /><label class="tab-label" for="tab-set--60-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">solve_ineq</span><span class="p">([</span><span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">-</span> <span class="mi">3</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># random                          # needs sage.libs.maxima</span>
 <span class="go">[[x &lt; y, y &lt; -x + 3, x &lt; (3/2)]]</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--59-input--2" name="tab-set--59" type="radio" /><label class="tab-label" for="tab-set--59-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--60-input--2" name="tab-set--60" type="radio" /><label class="tab-label" for="tab-set--60-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">solve_ineq</span><span class="p">([</span><span class="n">x</span> <span class="o">-</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">-</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">0</span><span class="p">)])</span>  <span class="c1"># random                          # needs sage.libs.maxima</span>
 <span class="go">[[x &lt; y, y &lt; -x + 3, x &lt; (3/2)]]</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--59-input--3" name="tab-set--59" type="radio" /><label class="tab-label" for="tab-set--59-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--60-input--3" name="tab-set--60" type="radio" /><label class="tab-label" for="tab-set--60-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3193,7 +3238,7 @@ there is no solution.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="sage.symbolic.relation.solve_ineq_fourier">
-<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_ineq_fourier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ineq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L1941"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_ineq_fourier" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_ineq_fourier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ineq</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vars</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L2054"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_ineq_fourier" title="Link to this definition">¶</a></dt>
 <dd><p>Solve system of inequalities using Maxima and Fourier elimination.</p>
 <p>Can be used for system of linear inequalities and for some types
 of nonlinear inequalities. For examples, see the example section
@@ -3212,7 +3257,7 @@ solution.</p></li>
 </ul>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--60-input--1" name="tab-set--60" type="radio" /><label class="tab-label" for="tab-set--60-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--61-input--1" name="tab-set--61" type="radio" /><label class="tab-label" for="tab-set--61-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="c1"># needs sage.libs.maxima</span>
 <span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.symbolic.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ineq_fourier</span>
 <span class="gp">sage:</span> <span class="n">y</span> <span class="o">=</span> <span class="n">var</span><span class="p">(</span><span class="s1">'y'</span><span class="p">)</span>
@@ -3229,7 +3274,7 @@ solution.</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--60-input--2" name="tab-set--60" type="radio" /><label class="tab-label" for="tab-set--60-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--61-input--2" name="tab-set--61" type="radio" /><label class="tab-label" for="tab-set--61-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="c1"># needs sage.libs.maxima</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.symbolic.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ineq_fourier</span>
@@ -3247,7 +3292,7 @@ solution.</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--60-input--3" name="tab-set--60" type="radio" /><label class="tab-label" for="tab-set--60-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--61-input--3" name="tab-set--61" type="radio" /><label class="tab-label" for="tab-set--61-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3269,7 +3314,7 @@ solve_ineq_fourier([log(x) &gt; log(y)], [y,x])</pre>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">Note that different systems will find default variables in different
 orders, so the following is not tested:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--61-input--1" name="tab-set--61" type="radio" /><label class="tab-label" for="tab-set--61-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--62-input--1" name="tab-set--62" type="radio" /><label class="tab-label" for="tab-set--62-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="c1"># needs sage.libs.maxima</span>
 <span class="gp">sage:</span> <span class="n">solve_ineq_fourier</span><span class="p">([</span><span class="n">log</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">log</span><span class="p">(</span><span class="n">y</span><span class="p">)])</span>  <span class="c1"># random (one of the following appears)</span>
 <span class="go">[[0 &lt; y, y &lt; x, 0 &lt; x]]</span>
@@ -3277,7 +3322,7 @@ orders, so the following is not tested:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--61-input--2" name="tab-set--61" type="radio" /><label class="tab-label" for="tab-set--61-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--62-input--2" name="tab-set--62" type="radio" /><label class="tab-label" for="tab-set--62-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="c1"># needs sage.libs.maxima</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">solve_ineq_fourier</span><span class="p">([</span><span class="n">log</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">log</span><span class="p">(</span><span class="n">y</span><span class="p">)])</span>  <span class="c1"># random (one of the following appears)</span>
@@ -3286,7 +3331,7 @@ orders, so the following is not tested:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--61-input--3" name="tab-set--61" type="radio" /><label class="tab-label" for="tab-set--61-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--62-input--3" name="tab-set--62" type="radio" /><label class="tab-label" for="tab-set--62-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3309,7 +3354,7 @@ solve_ineq_fourier([log(x) &gt; log(y)])  # random (one of the following appears
 
 <dl class="py function">
 <dt class="sig sig-object py" id="sage.symbolic.relation.solve_ineq_univar">
-<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_ineq_univar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ineq</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L1895"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_ineq_univar" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_ineq_univar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ineq</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L2008"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_ineq_univar" title="Link to this definition">¶</a></dt>
 <dd><p>Function solves rational inequality in one variable.</p>
 <p>INPUT:</p>
 <ul class="simple">
@@ -3324,7 +3369,7 @@ solution.</p></li>
 </ul>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--62-input--1" name="tab-set--62" type="radio" /><label class="tab-label" for="tab-set--62-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--63-input--1" name="tab-set--63" type="radio" /><label class="tab-label" for="tab-set--63-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="c1"># needs sage.libs.maxima</span>
 <span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.symbolic.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ineq_univar</span>
 <span class="gp">sage:</span> <span class="n">solve_ineq_univar</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="mi">1</span><span class="o">/</span><span class="n">x</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
@@ -3336,7 +3381,7 @@ solution.</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--62-input--2" name="tab-set--62" type="radio" /><label class="tab-label" for="tab-set--62-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--63-input--2" name="tab-set--63" type="radio" /><label class="tab-label" for="tab-set--63-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="c1"># needs sage.libs.maxima</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.symbolic.relation</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_ineq_univar</span>
@@ -3349,7 +3394,7 @@ solution.</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--62-input--3" name="tab-set--62" type="radio" /><label class="tab-label" for="tab-set--62-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--63-input--3" name="tab-set--63" type="radio" /><label class="tab-label" for="tab-set--63-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3375,7 +3420,7 @@ solve_ineq_univar((x^3-1)*x &lt;= 0)</pre>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="sage.symbolic.relation.solve_mod">
-<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eqns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modulus</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solution_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L1659"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_mod" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">sage.symbolic.relation.</span></span><span class="sig-name descname"><span class="pre">solve_mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eqns</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modulus</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solution_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/symbolic/relation.py#L1772"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.symbolic.relation.solve_mod" title="Link to this definition">¶</a></dt>
 <dd><p>Return all solutions to an equation or list of equations modulo the
 given integer modulus. Each equation must involve only polynomials
 in 1 or many variables.</p>
@@ -3394,7 +3439,7 @@ return a list containing one dictionary with that solution.</p></li>
 </ul>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--63-input--1" name="tab-set--63" type="radio" /><label class="tab-label" for="tab-set--63-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--64-input--1" name="tab-set--64" type="radio" /><label class="tab-label" for="tab-set--64-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,y'</span><span class="p">)</span>
 <span class="go">(x, y)</span>
 <span class="gp">sage:</span> <span class="n">solve_mod</span><span class="p">([</span><span class="n">x</span><span class="o">^</span><span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">==</span> <span class="n">x</span><span class="p">,</span> <span class="n">x</span><span class="o">^</span><span class="mi">2</span> <span class="o">+</span> <span class="n">y</span> <span class="o">==</span> <span class="n">y</span><span class="o">^</span><span class="mi">2</span><span class="p">],</span> <span class="mi">14</span><span class="p">)</span>
@@ -3404,7 +3449,7 @@ return a list containing one dictionary with that solution.</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--63-input--2" name="tab-set--63" type="radio" /><label class="tab-label" for="tab-set--63-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--64-input--2" name="tab-set--64" type="radio" /><label class="tab-label" for="tab-set--64-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,y'</span><span class="p">)</span>
 <span class="go">(x, y)</span>
@@ -3415,7 +3460,7 @@ return a list containing one dictionary with that solution.</p></li>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--63-input--3" name="tab-set--63" type="radio" /><label class="tab-label" for="tab-set--63-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--64-input--3" name="tab-set--64" type="radio" /><label class="tab-label" for="tab-set--64-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3431,7 +3476,7 @@ solve_mod([x^2 == 1, 4*x  == 11], 15)</pre>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">Fermat’s equation modulo 3 with exponent 5:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--64-input--1" name="tab-set--64" type="radio" /><label class="tab-label" for="tab-set--64-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--65-input--1" name="tab-set--65" type="radio" /><label class="tab-label" for="tab-set--65-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,y,z'</span><span class="p">)</span>
 <span class="go">(x, y, z)</span>
 <span class="gp">sage:</span> <span class="n">solve_mod</span><span class="p">([</span><span class="n">x</span><span class="o">^</span><span class="mi">5</span> <span class="o">+</span> <span class="n">y</span><span class="o">^</span><span class="mi">5</span> <span class="o">==</span> <span class="n">z</span><span class="o">^</span><span class="mi">5</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
@@ -3439,7 +3484,7 @@ solve_mod([x^2 == 1, 4*x  == 11], 15)</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--64-input--2" name="tab-set--64" type="radio" /><label class="tab-label" for="tab-set--64-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--65-input--2" name="tab-set--65" type="radio" /><label class="tab-label" for="tab-set--65-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,y,z'</span><span class="p">)</span>
 <span class="go">(x, y, z)</span>
@@ -3448,7 +3493,7 @@ solve_mod([x^2 == 1, 4*x  == 11], 15)</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--64-input--3" name="tab-set--64" type="radio" /><label class="tab-label" for="tab-set--64-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--65-input--3" name="tab-set--65" type="radio" /><label class="tab-label" for="tab-set--65-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3463,7 +3508,7 @@ solve_mod([x^5 + y^5 == z^5], 3)</pre>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">We can solve with respect to a bigger modulus if it consists only of small prime factors:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--65-input--1" name="tab-set--65" type="radio" /><label class="tab-label" for="tab-set--65-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--66-input--1" name="tab-set--66" type="radio" /><label class="tab-label" for="tab-set--66-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="c1"># needs sage.libs.pari</span>
 <span class="gp">sage:</span> <span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">=</span> <span class="n">solve_mod</span><span class="p">([</span><span class="mi">5</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">==</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">x</span> <span class="o">-</span> <span class="mi">3</span><span class="o">*</span><span class="n">y</span> <span class="o">==</span> <span class="mi">9</span><span class="p">],</span> <span class="mi">3</span><span class="o">*</span><span class="mi">5</span><span class="o">*</span><span class="mi">7</span><span class="o">*</span><span class="mi">11</span><span class="o">*</span><span class="mi">19</span><span class="o">*</span><span class="mi">23</span><span class="o">*</span><span class="mi">29</span><span class="p">,</span> <span class="n">solution_dict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">d</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
@@ -3473,7 +3518,7 @@ solve_mod([x^5 + y^5 == z^5], 3)</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--65-input--2" name="tab-set--65" type="radio" /><label class="tab-label" for="tab-set--65-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--66-input--2" name="tab-set--66" type="radio" /><label class="tab-label" for="tab-set--66-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="c1"># needs sage.libs.pari</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">=</span> <span class="n">solve_mod</span><span class="p">([</span><span class="n">Integer</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">y</span> <span class="o">==</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">x</span> <span class="o">-</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">*</span><span class="n">y</span> <span class="o">==</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">9</span><span class="p">)],</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">*</span><span class="n">Integer</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">*</span><span class="n">Integer</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="o">*</span><span class="n">Integer</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span><span class="o">*</span><span class="n">Integer</span><span class="p">(</span><span class="mi">19</span><span class="p">)</span><span class="o">*</span><span class="n">Integer</span><span class="p">(</span><span class="mi">23</span><span class="p">)</span><span class="o">*</span><span class="n">Integer</span><span class="p">(</span><span class="mi">29</span><span class="p">),</span> <span class="n">solution_dict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -3484,7 +3529,7 @@ solve_mod([x^5 + y^5 == z^5], 3)</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--65-input--3" name="tab-set--65" type="radio" /><label class="tab-label" for="tab-set--65-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--66-input--3" name="tab-set--66" type="radio" /><label class="tab-label" for="tab-set--66-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3503,7 +3548,7 @@ d[y]</pre>
 factors are small, this can be efficient even if the modulus itself
 is large:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--66-input--1" name="tab-set--66" type="radio" /><label class="tab-label" for="tab-set--66-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--67-input--1" name="tab-set--67" type="radio" /><label class="tab-label" for="tab-set--67-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">solve_mod</span><span class="p">([</span><span class="n">x</span><span class="o">^</span><span class="mi">2</span> <span class="o">==</span> <span class="mi">41</span><span class="p">],</span> <span class="mi">10</span><span class="o">^</span><span class="mi">20</span><span class="p">))</span>                                     <span class="c1"># needs sage.libs.pari</span>
 <span class="go">[(4538602480526452429,), (11445932736758703821,), (38554067263241296179,),</span>
 <span class="go">(45461397519473547571,), (54538602480526452429,), (61445932736758703821,),</span>
@@ -3511,7 +3556,7 @@ is large:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--66-input--2" name="tab-set--66" type="radio" /><label class="tab-label" for="tab-set--66-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--67-input--2" name="tab-set--67" type="radio" /><label class="tab-label" for="tab-set--67-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">solve_mod</span><span class="p">([</span><span class="n">x</span><span class="o">**</span><span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">41</span><span class="p">)],</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="o">**</span><span class="n">Integer</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span>                                     <span class="c1"># needs sage.libs.pari</span>
 <span class="go">[(4538602480526452429,), (11445932736758703821,), (38554067263241296179,),</span>
@@ -3520,7 +3565,7 @@ is large:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--66-input--3" name="tab-set--66" type="radio" /><label class="tab-label" for="tab-set--66-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--67-input--3" name="tab-set--67" type="radio" /><label class="tab-label" for="tab-set--67-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3534,14 +3579,14 @@ is large:</p>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">We solve a simple equation modulo 2:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--67-input--1" name="tab-set--67" type="radio" /><label class="tab-label" for="tab-set--67-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--68-input--1" name="tab-set--68" type="radio" /><label class="tab-label" for="tab-set--68-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">x</span><span class="p">,</span><span class="n">y</span> <span class="o">=</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,y'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">solve_mod</span><span class="p">([</span><span class="n">x</span> <span class="o">==</span> <span class="n">y</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span>                                                    <span class="c1"># needs sage.libs.pari</span>
 <span class="go">[(0, 0), (1, 1)]</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--67-input--2" name="tab-set--67" type="radio" /><label class="tab-label" for="tab-set--67-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--68-input--2" name="tab-set--68" type="radio" /><label class="tab-label" for="tab-set--68-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">x</span><span class="p">,</span><span class="n">y</span> <span class="o">=</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,y'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">solve_mod</span><span class="p">([</span><span class="n">x</span> <span class="o">==</span> <span class="n">y</span><span class="p">],</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>                                                    <span class="c1"># needs sage.libs.pari</span>
@@ -3549,7 +3594,7 @@ is large:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--67-input--3" name="tab-set--67" type="radio" /><label class="tab-label" for="tab-set--67-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--68-input--3" name="tab-set--68" type="radio" /><label class="tab-label" for="tab-set--68-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3586,7 +3631,7 @@ package.</p>
 <p>EXAMPLES:</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">We derive the (monic) quadratic formula:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--68-input--1" name="tab-set--68" type="radio" /><label class="tab-label" for="tab-set--68-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--69-input--1" name="tab-set--69" type="radio" /><label class="tab-label" for="tab-set--69-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,a,b'</span><span class="p">)</span>
 <span class="go">(x, a, b)</span>
 <span class="gp">sage:</span> <span class="n">solve</span><span class="p">(</span><span class="n">x</span><span class="o">^</span><span class="mi">2</span> <span class="o">+</span> <span class="n">a</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">b</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>                                              <span class="c1"># needs sage.libs.maxima</span>
@@ -3594,7 +3639,7 @@ package.</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--68-input--2" name="tab-set--68" type="radio" /><label class="tab-label" for="tab-set--68-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--69-input--2" name="tab-set--69" type="radio" /><label class="tab-label" for="tab-set--69-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">var</span><span class="p">(</span><span class="s1">'x,a,b'</span><span class="p">)</span>
 <span class="go">(x, a, b)</span>
@@ -3603,7 +3648,7 @@ package.</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--68-input--3" name="tab-set--68" type="radio" /><label class="tab-label" for="tab-set--68-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--69-input--3" name="tab-set--69" type="radio" /><label class="tab-label" for="tab-set--69-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -3620,14 +3665,14 @@ solve(x^2 + a*x + b == 0, x)                                              # need
 <a class="reference internal" href="#sage.symbolic.relation.string_to_list_of_solutions" title="sage.symbolic.relation.string_to_list_of_solutions"><code class="xref py py-func docutils literal notranslate"><span class="pre">string_to_list_of_solutions()</span></code></a> is called with input the
 string <span class="math notranslate nohighlight">\(s\)</span> below:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--69-input--1" name="tab-set--69" type="radio" /><label class="tab-label" for="tab-set--69-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--70-input--1" name="tab-set--70" type="radio" /><label class="tab-label" for="tab-set--70-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">s</span> <span class="o">=</span> <span class="s1">'[x=-(sqrt(a^2-4*b)+a)/2,x=(sqrt(a^2-4*b)-a)/2]'</span>
 <span class="gp">sage:</span> <span class="n">sage</span><span class="o">.</span><span class="n">symbolic</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">string_to_list_of_solutions</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>                     <span class="c1"># needs sage.libs.maxima</span>
 <span class="go"> [x == -1/2*a - 1/2*sqrt(a^2 - 4*b), x == -1/2*a + 1/2*sqrt(a^2 - 4*b)]</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--69-input--2" name="tab-set--69" type="radio" /><label class="tab-label" for="tab-set--69-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--70-input--2" name="tab-set--70" type="radio" /><label class="tab-label" for="tab-set--70-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">s</span> <span class="o">=</span> <span class="s1">'[x=-(sqrt(a^2-4*b)+a)/2,x=(sqrt(a^2-4*b)-a)/2]'</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">sage</span><span class="o">.</span><span class="n">symbolic</span><span class="o">.</span><span class="n">relation</span><span class="o">.</span><span class="n">string_to_list_of_solutions</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>                     <span class="c1"># needs sage.libs.maxima</span>
@@ -3635,7 +3680,7 @@ string <span class="math notranslate nohighlight">\(s\)</span> below:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--69-input--3" name="tab-set--69" type="radio" /><label class="tab-label" for="tab-set--69-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--70-input--3" name="tab-set--70" type="radio" /><label class="tab-label" for="tab-set--70-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
