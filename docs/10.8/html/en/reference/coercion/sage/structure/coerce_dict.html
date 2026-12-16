@@ -205,7 +205,7 @@
     <img class="sidebar-logo only-dark" src="../../../%5fstatic/logo_sagemath_white.svg" alt="Dark Logo"/>
   </div>
   
-      <span class="sidebar-brand-text">passagemath 10.8.16 Reference Manual</span>
+      <span class="sidebar-brand-text">passagemath 10.8.17 Reference Manual</span>
   
 </a><div class="select-wrapper">
   <select id="versions-menu" onchange="changeVersion()">
@@ -593,21 +593,27 @@ L['c']</pre>
 <span class="go">Check that also in the presence of circular references, :class:`MonoDict`</span>
 <span class="go">gets properly collected::</span>
 
-<span class="go">    sage: import gc</span>
-<span class="go">    sage: def count_type(T):</span>
-<span class="go">    ....:     return len([c for c in gc.get_objects() if isinstance(c,T)])</span>
+<span class="go">    sage: import gc, weakref</span>
 <span class="go">    sage: gc.freeze()  # so that gc.collect() only deals with our trash</span>
-<span class="go">    sage: N = count_type(MonoDict)</span>
 <span class="go">    sage: for i in range(100):</span>
 <span class="go">    ....:     V = [MonoDict({"id":j+100*i}) for j in range(100)]</span>
 <span class="go">    ....:     n = len(V)</span>
 <span class="go">    ....:     for i in range(n): V[i][V[(i+1)%n]] = (i+1)%n</span>
+<span class="go">    ....:     refs = [weakref.ref(M) for M in V]</span>
 <span class="go">    ....:     del V</span>
 <span class="go">    ....:     _ = gc.collect()</span>
-<span class="go">    ....:     assert count_type(MonoDict) == N</span>
-<span class="go">    sage: count_type(MonoDict) == N</span>
-<span class="go">    True</span>
+<span class="go">    ....:     assert all(r() is None for r in refs)</span>
 <span class="go">    sage: gc.unfreeze()</span>
+
+<span class="go">The collection of the dictionaries is checked with weak references</span>
+<span class="go">rather than by counting all live :class:`MonoDict` objects: every</span>
+<span class="go">:class:`~sage.structure.parent.Parent` allocates two of them for its</span>
+<span class="go">coercion caches, so a parent that is created during the loop (such as</span>
+<span class="go">``Set_PythonType(int)``, which appears the first time an element of</span>
+<span class="go">``ZZ`` is multiplied with a Python :class:`int` -- here in</span>
+<span class="go">``100*i``) permanently increases such a count, and whether that has</span>
+<span class="go">already happened before ``gc.freeze()`` depends on what the session</span>
+<span class="go">did earlier.</span>
 
 <span class="go">AUTHORS:</span>
 
@@ -619,7 +625,7 @@ L['c']</pre>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.structure.coerce_dict.MonoDict.copy">
-<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L810"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.MonoDict.copy" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L816"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.MonoDict.copy" title="Link to this definition">¶</a></dt>
 <dd><p>Return a copy of this <a class="reference internal" href="#sage.structure.coerce_dict.MonoDict" title="sage.structure.coerce_dict.MonoDict"><code class="xref py py-class docutils literal notranslate"><span class="pre">MonoDict</span></code></a> as Python dict.</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
@@ -661,7 +667,7 @@ L.copy()</pre>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.structure.coerce_dict.MonoDict.items">
-<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L769"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.MonoDict.items" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L775"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.MonoDict.items" title="Link to this definition">¶</a></dt>
 <dd><p>Iterate over the <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">value)</span></code> pairs of this <a class="reference internal" href="#sage.structure.coerce_dict.MonoDict" title="sage.structure.coerce_dict.MonoDict"><code class="xref py py-class docutils literal notranslate"><span class="pre">MonoDict</span></code></a>.</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
@@ -793,7 +799,7 @@ wrapped object.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="sage.structure.coerce_dict.TripleDict">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">sage.structure.coerce_dict.</span></span><span class="sig-name descname"><span class="pre">TripleDict</span></span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L983"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDict" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">sage.structure.coerce_dict.</span></span><span class="sig-name descname"><span class="pre">TripleDict</span></span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L989"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDict" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>This is a hashtable specifically designed for (read) speed in
 the coercion model.</p>
@@ -939,7 +945,7 @@ L[a] = 1</pre>
 </ul>
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.structure.coerce_dict.TripleDict.copy">
-<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L1485"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDict.copy" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">copy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L1491"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDict.copy" title="Link to this definition">¶</a></dt>
 <dd><p>Return a copy of this <a class="reference internal" href="#sage.structure.coerce_dict.TripleDict" title="sage.structure.coerce_dict.TripleDict"><code class="xref py py-class docutils literal notranslate"><span class="pre">TripleDict</span></code></a> as Python dict.</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
@@ -981,7 +987,7 @@ L.copy()</pre>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.structure.coerce_dict.TripleDict.items">
-<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L1440"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDict.items" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">items</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L1446"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDict.items" title="Link to this definition">¶</a></dt>
 <dd><p>Iterate over the <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">value)</span></code> pairs of this <a class="reference internal" href="#sage.structure.coerce_dict.TripleDict" title="sage.structure.coerce_dict.TripleDict"><code class="xref py py-class docutils literal notranslate"><span class="pre">TripleDict</span></code></a>.</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
@@ -1030,7 +1036,7 @@ list(L.items())</pre>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="sage.structure.coerce_dict.TripleDictEraser">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">sage.structure.coerce_dict.</span></span><span class="sig-name descname"><span class="pre">TripleDictEraser</span></span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L890"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDictEraser" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">sage.structure.coerce_dict.</span></span><span class="sig-name descname"><span class="pre">TripleDictEraser</span></span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/structure/coerce_dict.pyx#L896"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.structure.coerce_dict.TripleDictEraser" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Erases items from a <a class="reference internal" href="#sage.structure.coerce_dict.TripleDict" title="sage.structure.coerce_dict.TripleDict"><code class="xref py py-class docutils literal notranslate"><span class="pre">TripleDict</span></code></a> when a weak reference becomes
 invalid.</p>
