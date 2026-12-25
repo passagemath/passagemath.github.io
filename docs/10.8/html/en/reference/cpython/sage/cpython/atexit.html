@@ -166,7 +166,11 @@
 
 <a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
 
-
+<div class="announcement">
+  <aside class="announcement-content">
+     This is documentation for passagemath version <a href="https://doc-develop--sagemath.netlify.app/html/en/index.html">10.8.18.rc2</a> for development purposes. 
+  </aside>
+</div>
 
 <div class="page">
   <header class="mobile-header">
@@ -205,7 +209,7 @@
     <img class="sidebar-logo only-dark" src="../../../%5fstatic/logo_sagemath_white.svg" alt="Dark Logo"/>
   </div>
   
-      <span class="sidebar-brand-text">passagemath 10.8.17 Reference Manual</span>
+      <span class="sidebar-brand-text">passagemath 10.8.18.rc2 Reference Manual</span>
   
 </a><div class="select-wrapper">
   <select id="versions-menu" onchange="changeVersion()">
@@ -300,7 +304,7 @@ exiting the context and again when exiting Python.</p>
 <p>For this example we will wrap the entire example with
 <code class="docutils literal notranslate"><span class="pre">restore_atexit(clear=True)</span></code> so as to start with a fresh atexit
 module state for the sake of the example.</p>
-<p class="with-sage-tab with-python-tab with-sage-live-tab">Note that the function <code class="docutils literal notranslate"><span class="pre">atexit._run_exitfuncs()</span></code> runs all registered
+<p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Note that the function <code class="docutils literal notranslate"><span class="pre">atexit._run_exitfuncs()</span></code> runs all registered
 handlers, and then clears the list of handlers, so we can use it to test
 manipulation of the <code class="docutils literal notranslate"><span class="pre">atexit</span></code> state:</p>
 <div class="tab-set docutils container">
@@ -329,7 +333,7 @@ manipulation of the <code class="docutils literal notranslate"><span class="pre"
 </div>
 </div>
 <input class="tab-input" id="tab-set--0-input--2" name="tab-set--0" type="radio" /><label class="tab-label" for="tab-set--0-input--2">Python</label><div class="tab-content docutils container">
-<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_objects</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.cpython.atexit</span><span class="w"> </span><span class="kn">import</span> <span class="n">restore_atexit</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
@@ -378,8 +382,10 @@ with restore_atexit(clear=True):
 </div>
 </div>
 </div>
+<input class="tab-input" id="tab-set--0-input--4" name="tab-set--0" type="radio" /><label class="tab-label" for="tab-set--0-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="0"></div></div>
 </div>
-<p class="with-sage-tab with-python-tab with-sage-live-tab">We test the <code class="docutils literal notranslate"><span class="pre">run</span></code> option:</p>
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="0"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_objects%20import%20%2A%0Aimport%20atexit%0Afrom%20sage.cpython.atexit%20import%20restore_atexit%0Adef%20handler%28%2Aargs%2C%20%2A%2Akwargs%29%3A%0A%20%20%20%20import%20sys%0A%20%20%20%20%23%20see%20https%3A//github.com/sagemath/sage/issues/25270%23comment%3A56%0A%20%20%20%20sys.stdout.write%28str%28%28args%2C%20kwargs%29%29%29%0A%20%20%20%20sys.stdout.write%28%27%5Cn%27%29%0Aatexit.register%28handler%2C%20Integer%281%29%2C%20Integer%282%29%2C%20c%3DInteger%283%29%29%0Aatexit.register%28handler%2C%20Integer%284%29%2C%20Integer%285%29%2C%20d%3DInteger%286%29%29%0Awith%20restore_atexit%28clear%3DTrue%29%3A%0A%20%20%20%20atexit._run_exitfuncs%28%29%20%20%23%20Should%20be%20none%20registered%0A%20%20%20%20atexit.register%28handler%2C%20Integer%281%29%2C%20Integer%282%29%2C%20c%3DInteger%283%29%29%0A%20%20%20%20with%20restore_atexit%28%29%3A%0A%20%20%20%20%20%20%20%20atexit._run_exitfuncs%28%29%20%20%23%20Run%20just%20registered%20handler%0A%20%20%20%20atexit._run_exitfuncs%28%29%20%20%23%20Handler%20should%20be%20run%20again&code=with%20restore_atexit%28run%3DTrue%29%3A%0A%20%20%20%20%23%20this%20handler%20is%20run%20when%20exiting%20the%20context%0A%20%20%20%20_%20%3D%20atexit.register%28handler%2C%20Integer%287%29%2C%20Integer%288%29%2C%20e%3DInteger%289%29%29%0Awith%20restore_atexit%28clear%3DFalse%2C%20run%3DTrue%29%3A%0A%20%20%20%20%23%20original%20handlers%20are%20run%20when%20exiting%20the%20context%0A%20%20%20%20pass&code=atexit._run_exitfuncs%28%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">We test the <code class="docutils literal notranslate"><span class="pre">run</span></code> option:</p>
 <div class="tab-set docutils container">
 <input checked="True" class="tab-input" id="tab-set--1-input--1" name="tab-set--1" type="radio" /><label class="tab-label" for="tab-set--1-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="k">with</span> <span class="n">restore_atexit</span><span class="p">(</span><span class="n">run</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
@@ -395,7 +401,7 @@ with restore_atexit(clear=True):
 </div>
 </div>
 <input class="tab-input" id="tab-set--1-input--2" name="tab-set--1" type="radio" /><label class="tab-label" for="tab-set--1-input--2">Python</label><div class="tab-content docutils container">
-<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_objects</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="k">with</span> <span class="n">restore_atexit</span><span class="p">(</span><span class="n">run</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="gp">...</span>     <span class="c1"># this handler is run when exiting the context</span>
 <span class="gp">...</span>     <span class="n">_</span> <span class="o">=</span> <span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">handler</span><span class="p">,</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span> <span class="n">e</span><span class="o">=</span><span class="n">Integer</span><span class="p">(</span><span class="mi">9</span><span class="p">))</span>
@@ -424,8 +430,10 @@ with restore_atexit(clear=False, run=True):
 </div>
 </div>
 </div>
+<input class="tab-input" id="tab-set--1-input--4" name="tab-set--1" type="radio" /><label class="tab-label" for="tab-set--1-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="0"></div></div>
 </div>
-<p class="with-sage-tab with-python-tab with-sage-live-tab">The original handlers are still in place:</p>
+<p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">The original handlers are still in place:</p>
 <div class="tab-set docutils container">
 <input checked="True" class="tab-input" id="tab-set--2-input--1" name="tab-set--2" type="radio" /><label class="tab-label" for="tab-set--2-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">atexit</span><span class="o">.</span><span class="n">_run_exitfuncs</span><span class="p">()</span>
@@ -435,7 +443,7 @@ with restore_atexit(clear=False, run=True):
 </div>
 </div>
 <input class="tab-input" id="tab-set--2-input--2" name="tab-set--2" type="radio" /><label class="tab-label" for="tab-set--2-input--2">Python</label><div class="tab-content docutils container">
-<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.all</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_objects</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">atexit</span><span class="o">.</span><span class="n">_run_exitfuncs</span><span class="p">()</span>
 <span class="go">((4, 5), {'d': 6})</span>
 <span class="go">((1, 2), {'c': 3})</span>
@@ -453,6 +461,8 @@ with restore_atexit(clear=False, run=True):
 </div>
 </div>
 </div>
+<input class="tab-input" id="tab-set--2-input--4" name="tab-set--2" type="radio" /><label class="tab-label" for="tab-set--2-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="0"></div></div>
 </div>
 </dd></dl>
 
@@ -541,5 +551,6 @@ with restore_atexit(clear=False, run=True):
     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
     <script src="../../../%5fstatic/jupyter-sphinx-furo.js"></script>
+    <script src="../../../%5fstatic/jupyterlite-tabs.js"></script>
     </body>
 </html>
