@@ -409,18 +409,25 @@ and various accessors</p></li>
 </ul>
 <dl class="py class">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">sage.manifolds.calculus_method.</span></span><span class="sig-name descname"><span class="pre">CalculusMethod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_field_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'real'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L112"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">sage.manifolds.calculus_method.</span></span><span class="sig-name descname"><span class="pre">CalculusMethod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">current</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_field_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'real'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L113"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="../../../structure/sage/structure/sage_object.html#sage.structure.sage_object.SageObject" title="(in Parents and Elements v10.8.18.rc2)"><code class="xref py py-class docutils literal notranslate"><span class="pre">SageObject</span></code></a></p>
 <p>Control of calculus backends used on coordinate charts of manifolds.</p>
 <p>This class stores the possible calculus methods and permits to switch
 between them, as well as to change the simplifying functions associated
 with them.
-For the moment, only two calculus backends are implemented:</p>
+For the moment, three calculus backends are implemented:</p>
 <ul class="simple">
 <li><p>Sage’s symbolic engine (Pynac + Maxima), implemented via the
 Symbolic Ring <code class="docutils literal notranslate"><span class="pre">SR</span></code></p></li>
 <li><p>SymPy engine, denoted <code class="docutils literal notranslate"><span class="pre">sympy</span></code> hereafter</p></li>
+<li><p>Sage’s Symbolic Ring simplified with Mathilda, denoted <code class="docutils literal notranslate"><span class="pre">SR:mathilda</span></code>
+hereafter</p></li>
 </ul>
+<p>The <code class="docutils literal notranslate"><span class="pre">SR:mathilda</span></code> method represents expressions by elements of <code class="docutils literal notranslate"><span class="pre">SR</span></code> just
+like <code class="docutils literal notranslate"><span class="pre">SR</span></code>, but simplifies them with
+<a class="reference external" href="../../../calculus/sage/calculus/functional.html#sage.calculus.functional.simplify" title="(in Symbolic Calculus v10.8.18.rc2)"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify()</span></code></a> using Mathilda instead of the
+Maxima-based simplification chain.  It is selected automatically when
+Maxima is not available but Mathilda is.</p>
 <p>INPUT:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">current</span></code> – (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>) string defining the calculus method
@@ -429,7 +436,8 @@ that will be considered as the active one, until it is changed by
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">'SR'</span></code>: Sage’s default symbolic engine (Symbolic Ring)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">'sympy'</span></code>: SymPy</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code>: the default calculus method (<code class="docutils literal notranslate"><span class="pre">'SR'</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'SR:mathilda'</span></code>: Symbolic Ring with Mathilda simplification</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">None</span></code>: the default calculus method (cf. <a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod.default_method" title="sage.manifolds.calculus_method.CalculusMethod.default_method"><code class="xref py py-meth docutils literal notranslate"><span class="pre">default_method()</span></code></a>)</p></li>
 </ul>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">base_field_type</span></code> – (default: <code class="docutils literal notranslate"><span class="pre">'real'</span></code>) base field type of the
@@ -471,8 +479,9 @@ cm = CalculusMethod()</pre>
 <input checked="True" class="tab-input" id="tab-set--1-input--1" name="tab-set--1" type="radio" /><label class="tab-label" for="tab-set--1-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
@@ -480,8 +489,9 @@ cm = CalculusMethod()</pre>
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
@@ -505,8 +515,9 @@ cm = CalculusMethod()</pre>
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default)</span>
-<span class="go"> - sympy (*)</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
@@ -515,8 +526,9 @@ cm = CalculusMethod()</pre>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default)</span>
-<span class="go"> - sympy (*)</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
@@ -541,8 +553,9 @@ cm</pre>
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
@@ -551,8 +564,9 @@ cm</pre>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
@@ -576,7 +590,7 @@ associated with each calculus method and <a class="reference internal" href="#sa
 introducing a new simplification algorithm.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.current">
-<span class="sig-name descname"><span class="pre">current</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L339"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.current" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">current</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L387"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.current" title="Link to this definition">¶</a></dt>
 <dd><p>Return the active calculus method as a string.</p>
 <p>OUTPUT:</p>
 <p>String defining the calculus method; one of</p>
@@ -588,10 +602,11 @@ introducing a new simplification algorithm.</p>
 <div class="tab-set docutils container">
 <input checked="True" class="tab-input" id="tab-set--4-input--1" name="tab-set--4" type="radio" /><label class="tab-label" for="tab-set--4-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
-<span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">();</span> <span class="n">cm</span>
+<span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">current</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">);</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">current</span><span class="p">()</span>
 <span class="go">'SR'</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
@@ -603,10 +618,11 @@ introducing a new simplification algorithm.</p>
 <input class="tab-input" id="tab-set--4-input--2" name="tab-set--4" type="radio" /><label class="tab-label" for="tab-set--4-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
-<span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">();</span> <span class="n">cm</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">current</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">);</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">current</span><span class="p">()</span>
 <span class="go">'SR'</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
@@ -620,7 +636,7 @@ introducing a new simplification algorithm.</p>
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
 <pre class="literal-block">from sage.manifolds.calculus_method import CalculusMethod
-cm = CalculusMethod(); cm
+cm = CalculusMethod(current='SR'); cm
 cm.current()
 cm.set('sympy')
 cm.current()</pre>
@@ -633,11 +649,57 @@ cm.current()</pre>
 <input class="tab-input" id="tab-set--4-input--4" name="tab-set--4" type="radio" /><label class="tab-label" for="tab-set--4-input--4">JupyterLite</label><div class="tab-content docutils container">
 <div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="1"></div></div>
 </div>
-<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="1"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28%29%3B%20cm%0Acm.current%28%29%0Acm.set%28%27sympy%27%29%0Acm.current%28%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div></dd></dl>
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="1"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28current%3D%27SR%27%29%3B%20cm%0Acm.current%28%29%0Acm.set%28%27sympy%27%29%0Acm.current%28%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.default_method">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">default_method</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L192"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.default_method" title="Link to this definition">¶</a></dt>
+<dd><p>Return the default calculus method.</p>
+<p>The default is <code class="docutils literal notranslate"><span class="pre">'SR'</span></code>, or <code class="docutils literal notranslate"><span class="pre">'SR:mathilda'</span></code> when Maxima is not
+available but Mathilda is.</p>
+<p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">EXAMPLES:</p>
+<div class="tab-set docutils container">
+<input checked="True" class="tab-input" id="tab-set--5-input--1" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--1">Sage</label><div class="tab-content docutils container">
+<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.calculus.calculus</span><span class="w"> </span><span class="kn">import</span> <span class="n">automatic_algorithm</span>
+<span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
+<span class="gp">sage:</span> <span class="n">CalculusMethod</span><span class="o">.</span><span class="n">default_method</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span>
+<span class="gp">....:</span>     <span class="s1">'SR:mathilda'</span> <span class="k">if</span> <span class="n">automatic_algorithm</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'mathilda'</span> <span class="k">else</span> <span class="s1">'SR'</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
+<input class="tab-input" id="tab-set--5-input--2" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--2">Python</label><div class="tab-content docutils container">
+<div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.calculus.calculus</span><span class="w"> </span><span class="kn">import</span> <span class="n">automatic_algorithm</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">CalculusMethod</span><span class="o">.</span><span class="n">default_method</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span>
+<span class="gp">...</span>     <span class="s1">'SR:mathilda'</span> <span class="k">if</span> <span class="n">automatic_algorithm</span><span class="p">()</span> <span class="o">==</span> <span class="s1">'mathilda'</span> <span class="k">else</span> <span class="s1">'SR'</span><span class="p">)</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+</div>
+<input class="tab-input" id="tab-set--5-input--3" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--3">Sage Live</label><div class="tab-content docutils container">
+<div class="jupyter_cell jupyter_container docutils container">
+<div class="cell_input live-doc code_cell docutils container">
+<div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
+<pre class="literal-block">from sage.calculus.calculus import automatic_algorithm
+from sage.manifolds.calculus_method import CalculusMethod
+CalculusMethod.default_method() == (
+    'SR:mathilda' if automatic_algorithm() == 'mathilda' else 'SR')</pre>
+</div>
+</div></div>
+<div class="cell_output docutils container">
+</div>
+</div>
+</div>
+<input class="tab-input" id="tab-set--5-input--4" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="2"></div></div>
+</div>
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="2"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.calculus.calculus%20import%20automatic_algorithm%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0ACalculusMethod.default_method%28%29%20%3D%3D%20%28%0A%20%20%20%20%27SR%3Amathilda%27%20if%20automatic_algorithm%28%29%20%3D%3D%20%27mathilda%27%20else%20%27SR%27%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.is_trivial_zero">
-<span class="sig-name descname"><span class="pre">is_trivial_zero</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L271"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.is_trivial_zero" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">is_trivial_zero</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L317"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.is_trivial_zero" title="Link to this definition">¶</a></dt>
 <dd><p>Check if an expression is trivially equal to zero without any
 simplification.</p>
 <p>INPUT:</p>
@@ -649,7 +711,7 @@ to use; if <code class="docutils literal notranslate"><span class="pre">None</sp
 <p>OUTPUT: <code class="docutils literal notranslate"><span class="pre">True</span></code> is expression is trivially zero, <code class="docutils literal notranslate"><span class="pre">False</span></code> elsewhere</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--5-input--1" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--6-input--1" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
 <span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'real'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">f</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
@@ -660,7 +722,7 @@ to use; if <code class="docutils literal notranslate"><span class="pre">None</sp
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--5-input--2" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--6-input--2" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'real'</span><span class="p">)</span>
@@ -672,7 +734,7 @@ to use; if <code class="docutils literal notranslate"><span class="pre">None</sp
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--5-input--3" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--6-input--3" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -687,12 +749,12 @@ cm.is_trivial_zero(f._sympy_(), method='sympy')</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--5-input--4" name="tab-set--5" type="radio" /><label class="tab-label" for="tab-set--5-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="2"></div></div>
+<input class="tab-input" id="tab-set--6-input--4" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="3"></div></div>
 </div>
-<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="2"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27real%27%29%0Af%20%3D%20sin%28x%29%20-%20sin%28x%29%0Acm.is_trivial_zero%28f%29%0Acm.is_trivial_zero%28f._sympy_%28%29%2C%20method%3D%27sympy%27%29&code=f%20%3D%20sin%28x%29%2A%2AInteger%282%29%20%2B%20cos%28x%29%2A%2AInteger%282%29%20-%20Integer%281%29%0Acm.is_trivial_zero%28f%29%0Acm.is_trivial_zero%28f._sympy_%28%29%2C%20method%3D%27sympy%27%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab"></p>
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="3"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27real%27%29%0Af%20%3D%20sin%28x%29%20-%20sin%28x%29%0Acm.is_trivial_zero%28f%29%0Acm.is_trivial_zero%28f._sympy_%28%29%2C%20method%3D%27sympy%27%29&code=f%20%3D%20sin%28x%29%2A%2AInteger%282%29%20%2B%20cos%28x%29%2A%2AInteger%282%29%20-%20Integer%281%29%0Acm.is_trivial_zero%28f%29%0Acm.is_trivial_zero%28f._sympy_%28%29%2C%20method%3D%27sympy%27%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab"></p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--6-input--1" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--7-input--1" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">f</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span> <span class="o">+</span> <span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">is_trivial_zero</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="go">False</span>
@@ -701,7 +763,7 @@ cm.is_trivial_zero(f._sympy_(), method='sympy')</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--6-input--2" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--7-input--2" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">f</span> <span class="o">=</span> <span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">**</span><span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">**</span><span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">Integer</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">is_trivial_zero</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
@@ -711,7 +773,7 @@ cm.is_trivial_zero(f._sympy_(), method='sympy')</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--6-input--3" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--7-input--3" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -724,59 +786,65 @@ cm.is_trivial_zero(f._sympy_(), method='sympy')</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--6-input--4" name="tab-set--6" type="radio" /><label class="tab-label" for="tab-set--6-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="2"></div></div>
+<input class="tab-input" id="tab-set--7-input--4" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="3"></div></div>
 </div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.reset">
-<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L505"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.reset" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L556"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.reset" title="Link to this definition">¶</a></dt>
 <dd><p>Set the current calculus method to the default one.</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--7-input--1" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--8-input--1" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
 <span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'complex'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default)</span>
-<span class="go"> - sympy (*)</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--7-input--2" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--8-input--2" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'complex'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default)</span>
-<span class="go"> - sympy (*)</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--7-input--3" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--8-input--3" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -793,32 +861,34 @@ cm</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--7-input--4" name="tab-set--7" type="radio" /><label class="tab-label" for="tab-set--7-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="3"></div></div>
+<input class="tab-input" id="tab-set--8-input--4" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="4"></div></div>
 </div>
-<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="3"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27complex%27%29%0Acm%0Acm.set%28%27sympy%27%29%0Acm%0Acm.reset%28%29%0Acm" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div></dd></dl>
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="4"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27complex%27%29%0Acm%0Acm.set%28%27sympy%27%29%0Acm%0Acm.reset%28%29%0Acm" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.set">
-<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L311"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.set" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L357"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.set" title="Link to this definition">¶</a></dt>
 <dd><p>Set the currently active calculus method.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">method</span></code> – string defining the calculus method</p></li>
 </ul>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--8-input--1" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--9-input--1" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
 <span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'complex'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default)</span>
-<span class="go"> - sympy (*)</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'lala'</span><span class="p">)</span>
 <span class="go">Traceback (most recent call last):</span>
 <span class="gp">...</span>
@@ -826,19 +896,21 @@ cm</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--8-input--2" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--9-input--2" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'complex'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default)</span>
-<span class="go"> - sympy (*)</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'lala'</span><span class="p">)</span>
 <span class="go">Traceback (most recent call last):</span>
 <span class="gp">...</span>
@@ -846,7 +918,7 @@ cm</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--8-input--3" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--9-input--3" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -862,14 +934,14 @@ cm.set('lala')</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--8-input--4" name="tab-set--8" type="radio" /><label class="tab-label" for="tab-set--8-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="4"></div></div>
+<input class="tab-input" id="tab-set--9-input--4" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="5"></div></div>
 </div>
-<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="4"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27complex%27%29%0Acm%0Acm.set%28%27sympy%27%29%0Acm%0Acm.set%28%27lala%27%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div></dd></dl>
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="5"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27complex%27%29%0Acm%0Acm.set%28%27sympy%27%29%0Acm%0Acm.set%28%27lala%27%29" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.set_simplify_function">
-<span class="sig-name descname"><span class="pre">set_simplify_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">simplifying_func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L365"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.set_simplify_function" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">set_simplify_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">simplifying_func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L414"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.set_simplify_function" title="Link to this definition">¶</a></dt>
 <dd><p>Set the simplifying function associated to a given calculus method.</p>
 <p>INPUT:</p>
 <ul class="simple">
@@ -898,36 +970,38 @@ assumed</p></li>
 <a class="reference internal" href="utilities.html#sage.manifolds.utilities.simplify_chain_real" title="sage.manifolds.utilities.simplify_chain_real"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_chain_real()</span></code></a> when the
 calculus method is <code class="docutils literal notranslate"><span class="pre">SR</span></code>:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--9-input--1" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--10-input--1" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
-<span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'real'</span><span class="p">);</span> <span class="n">cm</span>
+<span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'real'</span><span class="p">,</span> <span class="n">current</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">);</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> \
 <span class="gp">....:</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_real</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--9-input--2" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--10-input--2" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
-<span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'real'</span><span class="p">);</span> <span class="n">cm</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'real'</span><span class="p">,</span> <span class="n">current</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">);</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_real</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--9-input--3" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--10-input--3" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
 <pre class="literal-block">from sage.manifolds.calculus_method import CalculusMethod
-cm = CalculusMethod(base_field_type='real'); cm
+cm = CalculusMethod(base_field_type='real', current='SR'); cm
 cm.simplify_function() is \
 sage.manifolds.utilities.simplify_chain_real</pre>
 </div>
@@ -936,19 +1010,19 @@ sage.manifolds.utilities.simplify_chain_real</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--9-input--4" name="tab-set--9" type="radio" /><label class="tab-label" for="tab-set--9-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="5"></div></div>
+<input class="tab-input" id="tab-set--10-input--4" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
 </div>
-<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="5"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27real%27%29%3B%20cm%0Acm.simplify_function%28%29%20is%20sage.manifolds.utilities.simplify_chain_real&code=cm.set_simplify_function%28simplify%29%0Acm.simplify_function%28%29%20is%20simplify&code=cm.set_simplify_function%28simplify%2C%20method%3D%27SR%27%29%0Acm.simplify_function%28method%3D%27SR%27%29%20is%20simplify&code=cm.set_simplify_function%28%27default%27%29&code=cm.simplify_function%28%29%20is%20sage.manifolds.utilities.simplify_chain_real" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Let us change it to <a class="reference external" href="../../../calculus/sage/calculus/functional.html#sage.calculus.functional.simplify" title="(in Symbolic Calculus v10.8.18.rc2)"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify()</span></code></a>:</p>
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="6"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27real%27%2C%20current%3D%27SR%27%29%3B%20cm%0Acm.simplify_function%28%29%20is%20sage.manifolds.utilities.simplify_chain_real&code=cm.set_simplify_function%28simplify%29%0Acm.simplify_function%28%29%20is%20simplify&code=cm.set_simplify_function%28simplify%2C%20method%3D%27SR%27%29%0Acm.simplify_function%28method%3D%27SR%27%29%20is%20simplify&code=cm.set_simplify_function%28%27default%27%29&code=cm.simplify_function%28%29%20is%20sage.manifolds.utilities.simplify_chain_real" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Let us change it to <a class="reference external" href="../../../calculus/sage/calculus/functional.html#sage.calculus.functional.simplify" title="(in Symbolic Calculus v10.8.18.rc2)"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify()</span></code></a>:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--10-input--1" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--11-input--1" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="n">simplify</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> <span class="n">simplify</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--10-input--2" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--11-input--2" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="n">simplify</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> <span class="n">simplify</span>
@@ -956,7 +1030,7 @@ sage.manifolds.utilities.simplify_chain_real</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--10-input--3" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--11-input--3" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -968,20 +1042,20 @@ cm.simplify_function() is simplify</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--10-input--4" name="tab-set--10" type="radio" /><label class="tab-label" for="tab-set--10-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="5"></div></div>
+<input class="tab-input" id="tab-set--11-input--4" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Since <code class="docutils literal notranslate"><span class="pre">SR</span></code> is the current calculus method, the above is equivalent
 to:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--11-input--1" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--12-input--1" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="n">simplify</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span> <span class="ow">is</span> <span class="n">simplify</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--11-input--2" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--12-input--2" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="n">simplify</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span> <span class="ow">is</span> <span class="n">simplify</span>
@@ -989,7 +1063,7 @@ to:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--11-input--3" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--12-input--3" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1001,23 +1075,23 @@ cm.simplify_function(method='SR') is simplify</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--11-input--4" name="tab-set--11" type="radio" /><label class="tab-label" for="tab-set--11-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="5"></div></div>
+<input class="tab-input" id="tab-set--12-input--4" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">We revert to the default simplifying function by:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--12-input--1" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--13-input--1" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="s1">'default'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--12-input--2" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--13-input--2" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="s1">'default'</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--12-input--3" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--13-input--3" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1028,26 +1102,26 @@ cm.simplify_function(method='SR') is simplify</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--12-input--4" name="tab-set--12" type="radio" /><label class="tab-label" for="tab-set--12-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="5"></div></div>
+<input class="tab-input" id="tab-set--13-input--4" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Then we are back to:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--13-input--1" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--14-input--1" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> \
 <span class="gp">....:</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_real</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--13-input--2" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--14-input--2" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_real</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--13-input--3" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--14-input--3" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1059,14 +1133,14 @@ sage.manifolds.utilities.simplify_chain_real</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--13-input--4" name="tab-set--13" type="radio" /><label class="tab-label" for="tab-set--13-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="5"></div></div>
+<input class="tab-input" id="tab-set--14-input--4" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
 </div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.simplify">
-<span class="sig-name descname"><span class="pre">simplify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L203"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.simplify" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">simplify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L244"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.simplify" title="Link to this definition">¶</a></dt>
 <dd><p>Apply the simplifying function associated with a given calculus method
 to a symbolic expression.</p>
 <p>INPUT:</p>
@@ -1084,7 +1158,7 @@ to use; must be one of</p>
 <p>OUTPUT: the simplified version of <code class="docutils literal notranslate"><span class="pre">expression</span></code></p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--14-input--1" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--15-input--1" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">M</span> <span class="o">=</span> <span class="n">Manifold</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s1">'M'</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="s1">'topological'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">X</span><span class="o">.&lt;</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">&gt;</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">chart</span><span class="p">()</span>
 <span class="gp">sage:</span> <span class="n">f</span> <span class="o">=</span> <span class="n">x</span><span class="o">^</span><span class="mi">2</span> <span class="o">+</span> <span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span> <span class="o">+</span> <span class="n">cos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span>
@@ -1095,7 +1169,7 @@ to use; must be one of</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--14-input--2" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--15-input--2" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">M</span> <span class="o">=</span> <span class="n">Manifold</span><span class="p">(</span><span class="n">Integer</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="s1">'M'</span><span class="p">,</span> <span class="n">structure</span><span class="o">=</span><span class="s1">'topological'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">X</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">chart</span><span class="p">(</span><span class="n">names</span><span class="o">=</span><span class="p">(</span><span class="s1">'x'</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">,));</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,)</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">_first_ngens</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
@@ -1107,7 +1181,7 @@ to use; must be one of</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--14-input--3" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--15-input--3" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1123,21 +1197,21 @@ cm.simplify(f)                                                        # needs sa
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--14-input--4" name="tab-set--14" type="radio" /><label class="tab-label" for="tab-set--14-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
+<input class="tab-input" id="tab-set--15-input--4" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
 </div>
-<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="6"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0AM%20%3D%20Manifold%28Integer%282%29%2C%20%27M%27%2C%20structure%3D%27topological%27%29%0AX%20%3D%20M.chart%28names%3D%28%27x%27%2C%20%27y%27%2C%29%29%3B%20%28x%2C%20y%2C%29%20%3D%20X._first_ngens%282%29%0Af%20%3D%20x%2A%2AInteger%282%29%20%2B%20sin%28x%29%2A%2AInteger%282%29%20%2B%20cos%28x%29%2A%2AInteger%282%29%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27real%27%29%0Acm.simplify%28f%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima&code=cm.set_simplify_function%28simplify%29%0Acm.simplify%28f%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima&code=cm.set_simplify_function%28%27default%27%29%0Acm.simplify%28f%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima&code=cm.set%28%27sympy%27%29%0Acm.simplify%28f%29&code=cm.simplify%28f._sympy_%28%29%29&code=cm.simplify%28f%2C%20method%3D%27SR%27%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Using a weaker simplifying function, like
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="7"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0AM%20%3D%20Manifold%28Integer%282%29%2C%20%27M%27%2C%20structure%3D%27topological%27%29%0AX%20%3D%20M.chart%28names%3D%28%27x%27%2C%20%27y%27%2C%29%29%3B%20%28x%2C%20y%2C%29%20%3D%20X._first_ngens%282%29%0Af%20%3D%20x%2A%2AInteger%282%29%20%2B%20sin%28x%29%2A%2AInteger%282%29%20%2B%20cos%28x%29%2A%2AInteger%282%29%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28base_field_type%3D%27real%27%29%0Acm.simplify%28f%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima&code=cm.set_simplify_function%28simplify%29%0Acm.simplify%28f%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima&code=cm.set_simplify_function%28%27default%27%29%0Acm.simplify%28f%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima&code=cm.set%28%27sympy%27%29%0Acm.simplify%28f%29&code=cm.simplify%28f._sympy_%28%29%29&code=cm.simplify%28f%2C%20method%3D%27SR%27%29%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20needs%20sage.libs.maxima" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Using a weaker simplifying function, like
 <a class="reference external" href="../../../calculus/sage/calculus/functional.html#sage.calculus.functional.simplify" title="(in Symbolic Calculus v10.8.18.rc2)"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify()</span></code></a>, does not succeed in this
 case:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--15-input--1" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--16-input--1" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="n">simplify</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>                                                        <span class="c1"># needs sage.libs.maxima</span>
 <span class="go">x^2 + cos(x)^2 + sin(x)^2</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--15-input--2" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--16-input--2" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="n">simplify</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>                                                        <span class="c1"># needs sage.libs.maxima</span>
@@ -1145,7 +1219,7 @@ case:</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--15-input--3" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--16-input--3" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1157,21 +1231,21 @@ cm.simplify(f)                                                        # needs sa
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--15-input--4" name="tab-set--15" type="radio" /><label class="tab-label" for="tab-set--15-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
+<input class="tab-input" id="tab-set--16-input--4" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Back to the default simplifying function
 (<a class="reference internal" href="utilities.html#sage.manifolds.utilities.simplify_chain_real" title="sage.manifolds.utilities.simplify_chain_real"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_chain_real()</span></code></a> in the present
 case):</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--16-input--1" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--17-input--1" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="s1">'default'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>                                                        <span class="c1"># needs sage.libs.maxima</span>
 <span class="go">x^2 + 1</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--16-input--2" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--17-input--2" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set_simplify_function</span><span class="p">(</span><span class="s1">'default'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>                                                        <span class="c1"># needs sage.libs.maxima</span>
@@ -1179,7 +1253,7 @@ case):</p>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--16-input--3" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--17-input--3" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1191,13 +1265,13 @@ cm.simplify(f)                                                        # needs sa
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--16-input--4" name="tab-set--16" type="radio" /><label class="tab-label" for="tab-set--16-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
+<input class="tab-input" id="tab-set--17-input--4" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">A <code class="docutils literal notranslate"><span class="pre">SR</span></code> expression, such as <code class="docutils literal notranslate"><span class="pre">f</span></code>, cannot be simplified when the
 current calculus method is <code class="docutils literal notranslate"><span class="pre">sympy</span></code>:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--17-input--1" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--18-input--1" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="go">Traceback (most recent call last):</span>
@@ -1206,7 +1280,7 @@ current calculus method is <code class="docutils literal notranslate"><span clas
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--17-input--2" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--18-input--2" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'sympy'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
@@ -1216,7 +1290,7 @@ current calculus method is <code class="docutils literal notranslate"><span clas
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--17-input--3" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--18-input--3" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1228,26 +1302,26 @@ cm.simplify(f)</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--17-input--4" name="tab-set--17" type="radio" /><label class="tab-label" for="tab-set--17-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
+<input class="tab-input" id="tab-set--18-input--4" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">In the present case, one should either transform <code class="docutils literal notranslate"><span class="pre">f</span></code> to a SymPy
 object:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--18-input--1" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--19-input--1" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">_sympy_</span><span class="p">())</span>
 <span class="go">x**2 + 1</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--18-input--2" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--19-input--2" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">_sympy_</span><span class="p">())</span>
 <span class="go">x**2 + 1</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--18-input--3" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--19-input--3" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1258,25 +1332,25 @@ object:</p>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--18-input--4" name="tab-set--18" type="radio" /><label class="tab-label" for="tab-set--18-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
+<input class="tab-input" id="tab-set--19-input--4" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">or force the calculus method to be <code class="docutils literal notranslate"><span class="pre">'SR'</span></code>:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--19-input--1" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--20-input--1" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>                                           <span class="c1"># needs sage.libs.maxima</span>
 <span class="go">x^2 + 1</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--19-input--2" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--20-input--2" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>                                           <span class="c1"># needs sage.libs.maxima</span>
 <span class="go">x^2 + 1</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--19-input--3" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--20-input--3" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1287,14 +1361,14 @@ object:</p>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--19-input--4" name="tab-set--19" type="radio" /><label class="tab-label" for="tab-set--19-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="6"></div></div>
+<input class="tab-input" id="tab-set--20-input--4" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
 </div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="sage.manifolds.calculus_method.CalculusMethod.simplify_function">
-<span class="sig-name descname"><span class="pre">simplify_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L434"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.simplify_function" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">simplify_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/passagemath/passagemath/blob/main/src/sage/manifolds/calculus_method.py#L484"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#sage.manifolds.calculus_method.CalculusMethod.simplify_function" title="Link to this definition">¶</a></dt>
 <dd><p>Return the simplifying function associated to a given calculus method.</p>
 <p>The simplifying function is that used in all computations involved
 with the calculus method.</p>
@@ -1313,37 +1387,39 @@ assumed</p></li>
 <p>OUTPUT: the simplifying function</p>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">EXAMPLES:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--20-input--1" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--21-input--1" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
-<span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">()</span>
+<span class="gp">sage:</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">current</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span>  <span class="c1"># random (memory address)</span>
 <span class="go">&lt;function simplify_chain_real at 0x7f958d5b6758&gt;</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--20-input--2" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--21-input--2" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">sage.manifolds.calculus_method</span><span class="w"> </span><span class="kn">import</span> <span class="n">CalculusMethod</span>
-<span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">current</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span>
 <span class="go">Available calculus methods (* = current):</span>
-<span class="go"> - SR (default) (*)</span>
-<span class="go"> - sympy</span>
+<span class="go"> - SR...</span>
+<span class="go"> - sympy...</span>
+<span class="go"> - SR:mathilda...</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span>  <span class="c1"># random (memory address)</span>
 <span class="go">&lt;function simplify_chain_real at 0x7f958d5b6758&gt;</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--20-input--3" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--21-input--3" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
 <pre class="literal-block">from sage.manifolds.calculus_method import CalculusMethod
-cm = CalculusMethod()
+cm = CalculusMethod(current='SR')
 cm
 cm.simplify_function()  # random (memory address)</pre>
 </div>
@@ -1352,27 +1428,27 @@ cm.simplify_function()  # random (memory address)</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--20-input--4" name="tab-set--20" type="radio" /><label class="tab-label" for="tab-set--20-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
+<input class="tab-input" id="tab-set--21-input--4" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="8"></div></div>
 </div>
-<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="7"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28%29%0Acm%0Acm.simplify_function%28%29%20%20%23%20random%20%28memory%20address%29&code=cm.simplify_function%28%29%20is%20sage.manifolds.utilities.simplify_chain_real&code=cm.simplify_function%28%29%20is%20cm.simplify_function%28method%3D%27SR%27%29&code=cm.simplify_function%28method%3D%27sympy%27%29%20%20%23%20random%20%28memory%20address%29%0Acm.simplify_function%28method%3D%27sympy%27%29%20is%20sage.manifolds.utilities.simplify_chain_real_sympy&code=cmc%20%3D%20CalculusMethod%28base_field_type%3D%27complex%27%29%0Acmc.simplify_function%28method%3D%27SR%27%29%20is%20sage.manifolds.utilities.simplify_chain_generic%0Acmc.simplify_function%28method%3D%27sympy%27%29%20is%20sage.manifolds.utilities.simplify_chain_generic_sympy" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">The output stands for the function
+<div class="jupyterlite-shared-iframe-container" data-jupyterlite-group="8"><iframe loading="lazy" src="https://passagemath.org/passagemath-jupyterlite-demo/repl/index.html?kernel=xpython&execute=1&clearCellsOnExecute=0&clearCodeContentOnExecute=0&hideCodeInput=0&showBanner=0&promptCellPosition=bottom&code=from%20passagemath_symbolics%20import%20%2A%0Afrom%20sage.manifolds.calculus_method%20import%20CalculusMethod%0Acm%20%3D%20CalculusMethod%28current%3D%27SR%27%29%0Acm%0Acm.simplify_function%28%29%20%20%23%20random%20%28memory%20address%29&code=cm.simplify_function%28%29%20is%20sage.manifolds.utilities.simplify_chain_real&code=cm.simplify_function%28%29%20is%20cm.simplify_function%28method%3D%27SR%27%29&code=cm.simplify_function%28method%3D%27sympy%27%29%20%20%23%20random%20%28memory%20address%29%0Acm.simplify_function%28method%3D%27sympy%27%29%20is%20sage.manifolds.utilities.simplify_chain_real_sympy&code=cmc%20%3D%20CalculusMethod%28base_field_type%3D%27complex%27%29%0Acmc.simplify_function%28method%3D%27SR%27%29%20is%20sage.manifolds.utilities.simplify_chain_generic%0Acmc.simplify_function%28method%3D%27sympy%27%29%20is%20sage.manifolds.utilities.simplify_chain_generic_sympy" width="100%" height="100%" class="jupyterlite_sphinx_raw_iframe"></iframe></div><p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">The output stands for the function
 <a class="reference internal" href="utilities.html#sage.manifolds.utilities.simplify_chain_real" title="sage.manifolds.utilities.simplify_chain_real"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_chain_real()</span></code></a>:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--21-input--1" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--22-input--1" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> \
 <span class="gp">....:</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_real</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--21-input--2" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--22-input--2" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_real</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--21-input--3" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--22-input--3" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1384,25 +1460,25 @@ sage.manifolds.utilities.simplify_chain_real</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--21-input--4" name="tab-set--21" type="radio" /><label class="tab-label" for="tab-set--21-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
+<input class="tab-input" id="tab-set--22-input--4" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="8"></div></div>
 </div>
-<p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Since <code class="docutils literal notranslate"><span class="pre">SR</span></code> is the default calculus method, we have:</p>
+<p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">Since <code class="docutils literal notranslate"><span class="pre">SR</span></code> is the current calculus method, we have:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--22-input--1" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--23-input--1" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--22-input--2" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--23-input--2" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">()</span> <span class="ow">is</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span>
 <span class="go">True</span>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--22-input--3" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--23-input--3" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1413,13 +1489,13 @@ sage.manifolds.utilities.simplify_chain_real</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--22-input--4" name="tab-set--22" type="radio" /><label class="tab-label" for="tab-set--22-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
+<input class="tab-input" id="tab-set--23-input--4" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="8"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">The simplifying function associated with <code class="docutils literal notranslate"><span class="pre">sympy</span></code> is
 <a class="reference internal" href="utilities.html#sage.manifolds.utilities.simplify_chain_real_sympy" title="sage.manifolds.utilities.simplify_chain_real_sympy"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_chain_real_sympy()</span></code></a>:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--23-input--1" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--24-input--1" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'sympy'</span><span class="p">)</span>  <span class="c1"># random (memory address)</span>
 <span class="go">&lt;function simplify_chain_real_sympy at 0x7f0b35a578c0&gt;</span>
 <span class="gp">sage:</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'sympy'</span><span class="p">)</span> <span class="ow">is</span> \
@@ -1428,7 +1504,7 @@ sage.manifolds.utilities.simplify_chain_real</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--23-input--2" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--24-input--2" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cm</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'sympy'</span><span class="p">)</span>  <span class="c1"># random (memory address)</span>
 <span class="go">&lt;function simplify_chain_real_sympy at 0x7f0b35a578c0&gt;</span>
@@ -1437,7 +1513,7 @@ sage.manifolds.utilities.simplify_chain_real</pre>
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--23-input--3" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--24-input--3" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1450,15 +1526,15 @@ sage.manifolds.utilities.simplify_chain_real_sympy</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--23-input--4" name="tab-set--23" type="radio" /><label class="tab-label" for="tab-set--23-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
+<input class="tab-input" id="tab-set--24-input--4" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="8"></div></div>
 </div>
 <p class="with-sage-tab with-python-tab with-sage-live-tab with-jupyterlite-tab">On complex manifolds, the simplifying functions are
 <a class="reference internal" href="utilities.html#sage.manifolds.utilities.simplify_chain_generic" title="sage.manifolds.utilities.simplify_chain_generic"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_chain_generic()</span></code></a>
 and <a class="reference internal" href="utilities.html#sage.manifolds.utilities.simplify_chain_generic_sympy" title="sage.manifolds.utilities.simplify_chain_generic_sympy"><code class="xref py py-func docutils literal notranslate"><span class="pre">simplify_chain_generic_sympy()</span></code></a>
 for respectively <code class="docutils literal notranslate"><span class="pre">SR</span></code> and <code class="docutils literal notranslate"><span class="pre">sympy</span></code>:</p>
 <div class="tab-set docutils container">
-<input checked="True" class="tab-input" id="tab-set--24-input--1" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--1">Sage</label><div class="tab-content docutils container">
+<input checked="True" class="tab-input" id="tab-set--25-input--1" name="tab-set--25" type="radio" /><label class="tab-label" for="tab-set--25-input--1">Sage</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">sage:</span> <span class="n">cmc</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'complex'</span><span class="p">)</span>
 <span class="gp">sage:</span> <span class="n">cmc</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span> <span class="ow">is</span> \
 <span class="gp">....:</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_generic</span>
@@ -1469,7 +1545,7 @@ for respectively <code class="docutils literal notranslate"><span class="pre">SR
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--24-input--2" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--2">Python</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--25-input--2" name="tab-set--25" type="radio" /><label class="tab-label" for="tab-set--25-input--2">Python</label><div class="tab-content docutils container">
 <div class="highlight-ipycon notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt;</span> <span class="kn">from</span><span class="w"> </span><span class="nn">passagemath_symbolics</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cmc</span> <span class="o">=</span> <span class="n">CalculusMethod</span><span class="p">(</span><span class="n">base_field_type</span><span class="o">=</span><span class="s1">'complex'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt;</span> <span class="n">cmc</span><span class="o">.</span><span class="n">simplify_function</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s1">'SR'</span><span class="p">)</span> <span class="ow">is</span> <span class="n">sage</span><span class="o">.</span><span class="n">manifolds</span><span class="o">.</span><span class="n">utilities</span><span class="o">.</span><span class="n">simplify_chain_generic</span>
@@ -1479,7 +1555,7 @@ for respectively <code class="docutils literal notranslate"><span class="pre">SR
 </pre></div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--24-input--3" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--3">Sage Live</label><div class="tab-content docutils container">
+<input class="tab-input" id="tab-set--25-input--3" name="tab-set--25" type="radio" /><label class="tab-label" for="tab-set--25-input--3">Sage Live</label><div class="tab-content docutils container">
 <div class="jupyter_cell jupyter_container docutils container">
 <div class="cell_input live-doc code_cell docutils container">
 <div class="thebelab-code" data-executable="true" data-language="sage"><div class="docutils container">
@@ -1494,8 +1570,8 @@ sage.manifolds.utilities.simplify_chain_generic_sympy</pre>
 </div>
 </div>
 </div>
-<input class="tab-input" id="tab-set--24-input--4" name="tab-set--24" type="radio" /><label class="tab-label" for="tab-set--24-input--4">JupyterLite</label><div class="tab-content docutils container">
-<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="7"></div></div>
+<input class="tab-input" id="tab-set--25-input--4" name="tab-set--25" type="radio" /><label class="tab-label" for="tab-set--25-input--4">JupyterLite</label><div class="tab-content docutils container">
+<div class="jupyterlite-iframe-placeholder" data-jupyterlite-group="8"></div></div>
 </div>
 <p>Note that the simplifying functions can be customized via
 <a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod.set_simplify_function" title="sage.manifolds.calculus_method.CalculusMethod.set_simplify_function"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_simplify_function()</span></code></a>.</p>
@@ -1567,6 +1643,7 @@ sage.manifolds.utilities.simplify_chain_generic_sympy</pre>
 <li><a class="reference internal" href="#">Coordinate calculus methods</a><ul>
 <li><a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod"><code class="docutils literal notranslate"><span class="pre">CalculusMethod</span></code></a><ul>
 <li><a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod.current"><code class="docutils literal notranslate"><span class="pre">current()</span></code></a></li>
+<li><a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod.default_method"><code class="docutils literal notranslate"><span class="pre">default_method()</span></code></a></li>
 <li><a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod.is_trivial_zero"><code class="docutils literal notranslate"><span class="pre">is_trivial_zero()</span></code></a></li>
 <li><a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod.reset"><code class="docutils literal notranslate"><span class="pre">reset()</span></code></a></li>
 <li><a class="reference internal" href="#sage.manifolds.calculus_method.CalculusMethod.set"><code class="docutils literal notranslate"><span class="pre">set()</span></code></a></li>
